@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clone badge: orange disc with a white "2", drawn inside the 66dp adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M72,53.5 A18.5,18.5 0 1,0 72,90.5 A18.5,18.5 0 1,0 72,53.5 z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M72,55.5 A16.5,16.5 0 1,0 72,88.5 A16.5,16.5 0 1,0 72,55.5 z"
+        android:fillColor="#FF7A1A" />
+    <group
+        android:scaleX="0.34"
+        android:scaleY="0.34"
+        android:translateX="55"
+        android:translateY="56">
+        <path
+            android:pathData="M36,36 C36,24 64,24 64,36 C64,46 40,54 36,70 L64,70"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="9"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
