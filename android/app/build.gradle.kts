@@ -33,7 +33,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.follow.clash"
+        // Clone build: coexists with the upstream package, with its own data directory.
+        applicationId = "com.follow.clash.clone"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
