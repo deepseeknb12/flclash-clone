@@ -1,0 +1,54 @@
+# FlClash 分身（clone build）说明
+
+本仓库是 [chen08209/FlClash](https://github.com/chen08209/FlClash) 的分身构建分支，
+产物可与官方 FlClash **同时安装**、数据完全独立。
+
+## 与上游的差异（只有四处）
+
+| 位置 | 改动 | 原因 |
+| --- | --- | --- |
+| `android/app/build.gradle.kts` | `applicationId` = `com.follow.clash.clone` | 与原版共存、独立 `/data/data` 目录。`namespace` 与 Kotlin 包路径**不动**，所以 `Components.kt` 里硬编码的类名和 MethodChannel 名仍然正确 |
+| `android/common/src/main/res/values/strings.xml` | `app_name` = `FlClash 2`，`service_channel_name` = `FlClash 2 Service` | 桌面图标名、通知渠道名区分 |
+| `android/app/src/main/res/**` | 图标右下角加橙色「2」角标 | 自适应图标走 `ic_launcher_foreground_clone.xml`（layer-list 叠加 `ic_launcher_badge.xml`），旧式图标直接改 webp |
+| `lib/common/constant.dart` | `repository` → `deepseeknb12/flclash-clone` | 自更新检查不再指向官方 release，避免引导下载官方 APK（签名/包名都装不上） |
+
+Manifest 里所有 action / authority / permission 上游已用 `${applicationId}`，因此无需改动。
+
+## 构建
+
+- 只跑 `.github/workflows/clone-android.yml`：`workflow_dispatch` 或 push 到 `main` 且改动命中 `paths`。
+- 环境：Flutter 3.47.6 / Go 1.27.1 / NDK r28c / JDK 17 / `dart setup.dart android --env stable --arch arm64`。
+- 产物：`dist/FlClash-<version>-android-arm64-v8a.apk`（只出 arm64-v8a）。
+- 上游的 `.github/workflows/build.yaml` 在**私有仓库**下 push 时全部 job 会被 `if` 跳过，不会偷跑分钟数；不要手动 dispatch 它。
+
+## 签名
+
+- keystore：`/srv/workspace/.secrets/flclash-clone-release.jks`（PKCS12，RSA 4096，有效期至 2054-04-02）
+- 别名 `flclash-clone`，密码在同目录 `flclash-clone-keystore.txt`
+- GitHub secrets：`KEYSTORE`（base64）/ `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD`
+- 证书 SHA-256：`11:E6:BC:47:D1:C9:B7:8A:00:B6:4A:D0:B0:06:32:51:56:32:32:D9:35:85:9C:AB:F4:14:C7:A1:30:D9:01:9E`
+
+**以后升级必须用同一把 keystore**，否则覆盖安装会 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`。
+
+## 跟随上游更新
+
+```bash
+cd /srv/workspace/flclash-clone
+git fetch upstream main
+git rebase upstream/main          # 四处改动若有冲突，按上表重新落
+git push origin main              # 触发 CI
+```
+
+上游若改了 `android/app/build.gradle.kts` 的 `applicationId` 行、`strings.xml`、
+图标目录结构或 `constant.dart` 的 `repository` 常量，rebase 会冲突——这是预期的，
+冲突时保留本仓库的分身值。
+
+## 已知限制
+
+1. **同一时刻只能有一个 FlClash 占用 VPN**：安卓只允许一个 `VpnService` 处于活动状态，
+   开第二个 TUN 会把第一个顶掉。两个分身可以共存、各自独立配置，但不能同时开 TUN 代理。
+2. 自更新：`repository` 指向本仓库，目前没有 release，检查更新会静默失败。
+   以后若在本仓库发 release（资产名需为 `FlClash-<version>-android-arm64-v8a.apk` 并附 `SHA256SUMS`），自更新即可工作。
+3. Android TV 图标（`mipmap-television-*`、`ic_launcher_foreground_tv.xml`）未加角标。
+4. debug 构建的包名是 `com.follow.clash.clone.dev`（上游的 `applicationIdSuffix` 保留）。
+5. 快捷磁贴、`clash://` 深链会同时出现两份（系统会弹选择器），属正常现象。
