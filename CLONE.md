@@ -19,6 +19,11 @@ Manifest 里所有 action / authority / permission 上游已用 `${applicationId
 - 只跑 `.github/workflows/clone-android.yml`：`workflow_dispatch` 或 push 到 `main` 且改动命中 `paths`。
 - 环境：Flutter 3.47.6 / Go 1.27.1 / NDK r28c / JDK 17 / `dart setup.dart android --env stable --arch arm64`。
 - 产物：`dist/FlClash-<version>-android-arm64-v8a.apk`（只出 arm64-v8a）。
+- **产物以 Release 资产发布**（tag `clone-r<run_number>`），不用 Actions artifact：
+  该账号的 Actions 存储配额已满，`upload-artifact` 会直接失败；Release 资产不占这个配额。
+- runner 必须先用 "Free disk space" 步骤腾空间（删 dotnet / 预装 NDK / ghc / CodeQL / boost / swift）：
+  ubuntu-latest 默认可用约 14 GB，Flutter + NDK r28c + gomobile + Gradle 会写满。
+- **不要给 `setup.dart` 加 `-v`**：verbose 日志本身就能把 runner 的盘写爆（第一次失败就是这么来的）。
 - 上游的 `.github/workflows/build.yaml` 在**私有仓库**下 push 时全部 job 会被 `if` 跳过，不会偷跑分钟数；不要手动 dispatch 它。
 
 ## 签名
