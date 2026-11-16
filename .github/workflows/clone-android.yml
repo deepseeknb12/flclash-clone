@@ -31,6 +31,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -111,9 +113,15 @@ jobs:
           ls -l dist/
           sha256sum dist/*.apk
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      # Release assets do not count against the Actions storage quota (artifacts do,
+      # and this account's quota is full), so the APK ships as a release asset.
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
         with:
-          name: flclash-clone-arm64
-          path: ./dist/*.apk
-          overwrite: true
+          tag_name: clone-r${{ github.run_number }}
+          name: FlClash 2 clone build r${{ github.run_number }}
+          body: |
+            FlClash 分身（`com.follow.clash.clone`），可与官方版共存，数据独立。
+            构建自 `${{ github.sha }}`，架构 arm64-v8a。
+          files: ./dist/*.apk
+          fail_on_unmatched_files: true
