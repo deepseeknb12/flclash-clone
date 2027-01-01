@@ -14,7 +14,7 @@ on:
       - 'plugins/**'
       - 'pubspec.yaml'
       - 'build_config.yaml'
-      - 'setup.dart'
+      - 'tool/**'
       - 'distribute_options.yaml'
       - '.github/workflows/clone-android.yml'
 
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: '3.47.6'
+  FLUTTER_VERSION: '3.50.0'
   GO_VERSION: '1.27.1'
   NDK_VERSION: r28c
 
@@ -105,7 +105,7 @@ jobs:
       - name: Package APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-        run: dart setup.dart android --env stable --arch arm64
+        run: dart tool/package.dart android --env stable --arch arm64
 
       - name: Report
         run: |

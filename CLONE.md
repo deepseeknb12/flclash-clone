@@ -17,8 +17,8 @@ Manifest 里所有 action / authority / permission 上游已用 `${applicationId
 ## 构建
 
 - 只跑 `.github/workflows/clone-android.yml`：`workflow_dispatch` 或 push 到 `main` 且改动命中 `paths`。
-- 环境：Flutter 3.47.6 / Go 1.27.1 / NDK r28c / JDK 17 / `dart setup.dart android --env stable --arch arm64`。
-- 产物：`dist/FlClash-<version>-android-arm64-v8a.apk`（只出 arm64-v8a）。
+- 环境：Flutter 3.50.0 / Go 1.27.1 / NDK r28c / JDK 17 / `dart tool/package.dart android --env stable --arch arm64`。
+- 产物：`dist/FlClash-dev-<version>-android-arm64.apk`（只出 arm64-v8a；0.9.4 起上游改了打包入口与产物命名，HEAD 不在 v* tag 上时版本会带 nightly 后缀）。
 - **产物以 Release 资产发布**（tag `clone-r<run_number>`），不用 Actions artifact：
   该账号的 Actions 存储配额已满，`upload-artifact` 会直接失败；Release 资产不占这个配额。
 - runner 必须先用 "Free disk space" 步骤腾空间（删 dotnet / 预装 NDK / ghc / CodeQL / boost / swift）：
@@ -37,6 +37,9 @@ Manifest 里所有 action / authority / permission 上游已用 `${applicationId
 
 ## 跟随上游更新
 
+当前基线：上游 `v0.9.4`（2027-01-01 升级）。要升级到指定版本时 rebase 到对应 tag，
+不要直接跟 `upstream/main`（main 通常已超前多个未发布版本）。
+
 ```bash
 cd /srv/workspace/flclash-clone
 git fetch upstream main
@@ -52,8 +55,10 @@ git push origin main              # 触发 CI
 
 1. **同一时刻只能有一个 FlClash 占用 VPN**：安卓只允许一个 `VpnService` 处于活动状态，
    开第二个 TUN 会把第一个顶掉。两个分身可以共存、各自独立配置，但不能同时开 TUN 代理。
-2. 自更新：`repository` 指向本仓库，目前没有 release，检查更新会静默失败。
-   以后若在本仓库发 release（资产名需为 `FlClash-<version>-android-arm64-v8a.apk` 并附 `SHA256SUMS`），自更新即可工作。
+2. 自更新：`repository` 指向本仓库，但本仓库 Release 的 tag 是 `clone-rN`（不是 `v<version>`），
+   应用内 `compareVersions` 只解析数字版本，检查更新仍不可用。
+   以后若要启用，需以 `v<version>` 发 Release，资产名用
+   `FlClash-dev-<version>-android-arm64.apk`，并附 `FlClash-dev-<version>-SHA256SUMS`。
 3. Android TV 图标（`mipmap-television-*`、`ic_launcher_foreground_tv.xml`）未加角标。
 4. debug 构建的包名是 `com.follow.clash.clone.dev`（上游的 `applicationIdSuffix` 保留）。
 5. 快捷磁贴、`clash://` 深链会同时出现两份（系统会弹选择器），属正常现象。
