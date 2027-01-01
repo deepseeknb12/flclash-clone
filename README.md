@@ -1,3 +1,7 @@
+> **FlClash 2（分身构建）**：本仓库是 [chen08209/FlClash](https://github.com/chen08209/FlClash) 的分身构建，
+> 包名 `com.follow.clash.clone`，可与官方版共存，仅提供 Android arm64-v8a。
+> APK 下载见 [Releases](https://github.com/deepseeknb12/flclash-clone/releases)，构建与维护说明见 [CLONE.md](CLONE.md)。
+
 <div align="center">
 
 <img src="assets/images/icon.png" alt="FlClash" width="88">
