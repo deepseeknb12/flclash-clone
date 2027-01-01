@@ -1,7 +1,7 @@
 # FlClash 分身（clone build）说明
 
 本仓库是 [chen08209/FlClash](https://github.com/chen08209/FlClash) 的分身构建分支，
-产物可与官方 FlClash **同时安装**、数据完全独立。
+产物可与官方 FlClash **同时安装**、数据完全独立。仓库已公开，源码与 Release APK 均可直接获取。
 
 ## 与上游的差异（只有四处）
 
@@ -17,19 +17,18 @@ Manifest 里所有 action / authority / permission 上游已用 `${applicationId
 ## 构建
 
 - 只跑 `.github/workflows/clone-android.yml`：`workflow_dispatch` 或 push 到 `main` 且改动命中 `paths`。
+  上游的 `build.yaml`、`pages.yaml`、`issue-gate.yaml` 已从本仓库删除（它们只适用于上游仓库）。
 - 环境：Flutter 3.50.0 / Go 1.27.1 / NDK r28c / JDK 17 / `dart tool/package.dart android --env stable --arch arm64`。
 - 产物：`dist/FlClash-dev-<version>-android-arm64.apk`（只出 arm64-v8a；0.9.4 起上游改了打包入口与产物命名，HEAD 不在 v* tag 上时版本会带 nightly 后缀）。
-- **产物以 Release 资产发布**（tag `clone-r<run_number>`），不用 Actions artifact：
-  该账号的 Actions 存储配额已满，`upload-artifact` 会直接失败；Release 资产不占这个配额。
+- **产物以 Release 资产发布**（tag `clone-r<run_number>`），不使用 Actions artifact。
 - runner 必须先用 "Free disk space" 步骤腾空间（删 dotnet / 预装 NDK / ghc / CodeQL / boost / swift）：
   ubuntu-latest 默认可用约 14 GB，Flutter + NDK r28c + gomobile + Gradle 会写满。
-- **不要给 `setup.dart` 加 `-v`**：verbose 日志本身就能把 runner 的盘写爆（第一次失败就是这么来的）。
-- 上游的 `.github/workflows/build.yaml` 在**私有仓库**下 push 时全部 job 会被 `if` 跳过，不会偷跑分钟数；不要手动 dispatch 它。
+- **不要给打包命令加 `-v`**：verbose 日志本身就能把 runner 的盘写爆（第一次失败就是这么来的）。
 
 ## 签名
 
-- keystore：`/srv/workspace/.secrets/flclash-clone-release.jks`（PKCS12，RSA 4096，有效期至 2054-04-02）
-- 别名 `flclash-clone`，密码在同目录 `flclash-clone-keystore.txt`
+- keystore 由维护者私有保存（不随仓库分发），PKCS12，RSA 4096，有效期至 2054-04-02
+- 别名 `flclash-clone`；密码保存在维护者私有位置，不随仓库分发
 - GitHub secrets：`KEYSTORE`（base64）/ `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD`
 - 证书 SHA-256：`11:E6:BC:47:D1:C9:B7:8A:00:B6:4A:D0:B0:06:32:51:56:32:32:D9:35:85:9C:AB:F4:14:C7:A1:30:D9:01:9E`
 
@@ -41,10 +40,9 @@ Manifest 里所有 action / authority / permission 上游已用 `${applicationId
 不要直接跟 `upstream/main`（main 通常已超前多个未发布版本）。
 
 ```bash
-cd /srv/workspace/flclash-clone
-git fetch upstream main
-git rebase upstream/main          # 四处改动若有冲突，按上表重新落
-git push origin main              # 触发 CI
+git fetch upstream --tags
+git rebase v0.9.4                # 四处改动若有冲突，按上表重新落
+git push origin main             # 触发 CI
 ```
 
 上游若改了 `android/app/build.gradle.kts` 的 `applicationId` 行、`strings.xml`、
